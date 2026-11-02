@@ -1,32 +1,8 @@
 # PeaceDOS / MIR Disk Operating System «МИР»
 
-<<<<<<< HEAD
-> **This project is a fork of the original Peace.DOS / МИР created by Dmitri Ivanov.**  
-> Original repository: [hub.mos.ru/dni-fx/peace-dos](https://hub.mos.ru/dni-fx/peace-dos)
+Original project by **Dmitri Ivanov / Дмитрий Иванов**: [Peace.DOS / МИР](https://hub.mos.ru/dni-fx/peace-dos)
 
-> **Этот проект является форком оригинальной Peace.DOS / МИР, созданной Дмитрием Ивановым.**  
-> Оригинальный репозиторий: [hub.mos.ru/dni-fx/peace-dos](https://hub.mos.ru/dni-fx/peace-dos)
-
-[English](#english) | [Русский](#русский)
-
----
-
----
-
-## English
-=======
-> **Original project and author:** [Dmitri Ivanov — Peace.DOS / МИР](https://hub.mos.ru/dni-fx/peace-dos)  
-> **This repository:** [explit28/peace-dos](https://github.com/explit28/peace-dos) — fork with English documentation and additional maintenance.
->
-> **Оригинальный проект и автор:** [Дмитрий Иванов — Peace.DOS / МИР](https://hub.mos.ru/dni-fx/peace-dos)  
-> **Этот репозиторий:** [explit28/peace-dos](https://github.com/explit28/peace-dos) — форк с англоязычной документацией и дополнительными правками.
-
-[English](#english) · [Русский](#russian)
-
----
-
-<a id="english"></a>
->>>>>>> 06d9d5c (Update from Upstream)
+[English](#english) · [Русский](#русский)
 
 # English
 
@@ -34,19 +10,9 @@
 
 PeaceDOS is a compact disk operating system for computers based on the Intel 8080 architecture. It was developed for the Radio-86RK, Severnaya Palmira, Apogey, Mikrosha, Partner 01.01, and similar systems using the KR580VM80A, Intel 8085, Z80, or another compatible processor.
 
-<<<<<<< HEAD
-## 📌 Main features
-* **Supported platforms:** Radio-86RK, Severnaya Palmira, Apogey, Mikrosha, Partner 01.01, and compatible systems.
-* **File interface:** File and directory operations through the popular **CH376** controller.
-* **Scripting and automation:** Support for scripts (command files), with a built-in interpreter and text-output template engine.
-* **Hardware emulation:** Software implementation of the **I2C** protocol and an **EEPROM programmer** through the i8255 (KR580VV55) parallel port.
-* **Graphics:** Viewing monochrome **WBMP** images up to 127×127 pixels.
-* **Quasi-multitasking:** Execution of simple background tasks while the system is idle (during keyboard polling).
-=======
 The operating system fits into an **8 KB ROM** and provides a command interpreter and file access through a CH376 module.
 
 Main features:
->>>>>>> 06d9d5c (Update from Upstream)
 
 - file and directory operations through CH376;
 - startup scripts and manually executed scripts;
@@ -310,8 +276,6 @@ Simple background tasks run while the keyboard is being polled. Use `TASK XXXX` 
 
 ---
 
-<a id="russian"></a>
-
 # Русский
 
 ## Обзор
@@ -483,13 +447,9 @@ PC7       → /CE
 
 Пример сценария находится в файле [`AT28C64/at28c64.scp`](AT28C64/at28c64.scp).
 
-<<<<<<< HEAD
----
-=======
 ### Музыка и ШИМ
 
 Для воспроизведения музыки применяется схема на таймере КР580ВИ53. Она позволяет управлять амплитудой и дополнительно предоставляет один канал ШИМ.
->>>>>>> 06d9d5c (Update from Upstream)
 
 ![Музыкальный синтезатор и ШИМ на КР580ВИ53](PWM53.jpg)
 
@@ -503,21 +463,11 @@ PC7       → /CE
 
 В каталоге [`MUSIC/`](MUSIC/) находятся примеры мелодий и проигрыватель `TRACKER.BIN`. Пример запуска:
 
-<<<<<<< HEAD
-## 📌 Основные возможности
-* **Поддерживаемые платформы:** Радио-86РК, Северная Пальмира, Апогей, Микроша, Партнёр 01.01 и аналоги.
-* **Файловый интерфейс:** Работа с файлами и каталогами через популярный контроллер **CH376**.
-* **Скриптинг и автоматизация:** Поддержка выполнения сценариев (командных файлов), встроенный интерпретатор и шаблонизатор текстового вывода.
-* **Аппаратная эмуляция:** Программная реализация протокола **I2C** и программатора **EEPROM** через параллельный порт i8255 (КР580ВВ55).
-* **Графика:** Просмотр монохромных изображений формата **WBMP** размером до 127×127 пикселей.
-* **Квази-многозадачность:** Выполнение простых фоновых задач во время простоя (опроса клавиатуры).
-=======
 ```text
 CALL TRACKER.BIN DREAM.MUS
 ```
 
 ### Интерфейс I2C
->>>>>>> 06d9d5c (Update from Upstream)
 
 Протокол I2C реализован программно через параллельный порт ВВ55. Для подключения устройств I2C к PeaceDOS добавьте в схему компьютера следующий модуль сопряжения:
 
@@ -594,36 +544,4 @@ db $F0, $F1, $F2, $F3, $F4, $F5, $F6, $F7, " ", $F8, $F9, $FA, " ", $EB, " ", $E
 
 ### Фоновые задачи
 
-<<<<<<< HEAD
----
-
-## 📊 Текстовый шаблонизатор
-
-Для экономии памяти и удобного вывода структурированных данных (например, таблиц или списков) в ОС встроен шаблонизатор. Текстовая строка шаблона всегда должна завершаться байтом `$00`.
-
-### Управляющие символы общего назначения:
-* `$09` — Табуляция (фиксированная, 8 символов)
-* `$0A` — Перевод строки (LF)
-* `$0D` — Возврат каретки (CR)
-* `$80` — Взять следующий за этим кодом байт и вывести как HEX
-* `$81` — Взять следующее за этим кодом слово и вывести как DEC
-* `$DF` — Интерактивная пауза (ожидание нажатия любой клавиши)
-
-### Динамические макросы (работают в связке с адресом из `POINTER`):
-Конструкция берет данные из памяти со смещением относительно адреса, заданного командой `POINTER`.
-* `$F0`–`$FF` — Вывод ASCII-символа из структуры со смещением `0`..`F`
-* `$E0`–`$EF` — Вывод HEX-значения байта со смещением `0`  ..`F`
-* `$D0`–`$D7` — Вывод DEC-значения слова со смещением `0`..`8`
-* `$DB` — Вывод значения по адресу `POINTER` в бинарном виде (BIN)
-* `$D8` — Вывод самого адреса `POINTER` в формате HEX
-
-**Пример шаблона для вывода строки каталога файлов:**
-```assembly
-; Имя файла (8+3 байта), пробел, атрибут (HEX), кластер (HEX), длина (DEC), перенос строки
-dir_item_tpl: db $F0, $F1, $F2, $F3, $F4, $F5, $F6, $F7, " ", $F8, $F9, $FA, " ", $EB, " ", $ED, $EC, " ", $D7, $0A, $0D, $00*
-```
-
-Для перебора элементов (базы данных или списка файлов) достаточно изменять значение `POINTER` на следующую структуру и заново отправлять шаблон на печать.
-=======
 Простые фоновые задачи выполняются во время опроса клавиатуры. Команда `TASK XXXX` задаёт адрес фоновой задачи. Пока клавиши не нажаты, PeaceDOS повторно выполняет `CALL` по этому адресу.
->>>>>>> 06d9d5c (Update from Upstream)
