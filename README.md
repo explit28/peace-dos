@@ -1,6 +1,8 @@
 # PeaceDOS / MIR Disk Operating System «МИР»
 
-Original project by **Dmitri Ivanov / Дмитрий Иванов**: [Peace.DOS / МИР](https://hub.mos.ru/dni-fx/peace-dos)
+Original project by **Dmitry Ivanov / Дмитрий Иванов**: [Peace.DOS / МИР](https://hub.mos.ru/dni-fx/peace-dos)
+
+Maintained for **Sergey Kiselev's [Radio-86RK](https://github.com/skiselev/radio-86rk)** by [ExPLIT](https://github.com/explit28).
 
 [English](#english) · [Русский](#русский)
 
@@ -8,7 +10,7 @@ Original project by **Dmitri Ivanov / Дмитрий Иванов**: [Peace.DOS 
 
 ## Overview
 
-PeaceDOS is a compact disk operating system for computers based on the Intel 8080 architecture. It was developed for the Radio-86RK, Severnaya Palmira, Apogey, Mikrosha, Partner 01.01, and similar systems using the KR580VM80A, Intel 8085, Z80, or another compatible processor.
+PeaceDOS is a compact disk operating system for the Intel 8080 architecture. This repository maintains PeaceDOS exclusively for Sergey Kiselev's Radio-86RK implementation. Other computers and implementations are outside the support scope of this fork.
 
 The operating system fits into an **8 KB ROM** and provides a command interpreter and file access through a CH376 module.
 
@@ -24,11 +26,22 @@ Main features:
 - calls to OS commands from external programs;
 - simple background-task support.
 
-Prebuilt ROM images and startup files are provided for the Radio-86RK. A separate ROM image is included for Severnaya Palmira.
+Prebuilt ROM images and startup files are provided for the Radio-86RK.
+
+## Hardware and ROM installation
+
+- [Radio-86RK by Sergey Kiselev](https://github.com/skiselev/radio-86rk): hardware specifications, schematics, memory map and board documentation.
+- The CH376 adapter is designed for **board revision 1.4**. Compatibility with other revisions is not guaranteed.
+- Use an 8 KiB monitor EPROM/EEPROM (e.g. 27C64 or AT28C64) configured according to the board revision and chip type. Kiselev's [Project Notes](https://github.com/skiselev/radio-86rk/blob/master/Project_Notes.md#monitor-and-font-roms) describe the JP1/JP2 configuration requirements for revision 1.4.
+- PeaceDOS occupies the full read-only ROM range `$E000–$FFFF` (8 KiB). Do not write PeaceDOS to the font ROM or pad it as if it were the original 2 KiB monitor firmware.
+
+Back up the existing monitor ROM before programming the replacement. Program the complete 8192-byte image with a suitable programmer, verify it, and install it with the computer switched off. Retain the original ROM for recovery.
 
 ## CH376 connection
 
-Connect the CH376 file module to the computer's system bus according to the module pinout. The `INT` and `RST` pins are not required by PeaceDOS.
+Connect a CH376/CH376S module with a parallel interface to the computer's expansion bus through the adapter. The required signals are `D0–D7`, `A0`, `RD`, `WR`, `CS`, `+5V` and `GND`. The `INT` and `RST` pins are not required by PeaceDOS.
+
+**Before applying power:** compare the exact module pinout with the adapter pinout, check module orientation and check for shorts between +5V and GND. Never connect or disconnect the adapter while the computer is powered on.
 
 A CH376 adapter PCB, pinout, and Gerber files are available in the separate [Radio-86RK CH376 Adapter repository](https://github.com/explit28/Radio-86RK_CH376-Adapter).
 
@@ -46,14 +59,29 @@ Two startup-script variants are included:
 
 Copy the preferred file to the root directory of the USB storage device and rename the copy to `AUTOEXEC.SCP`.
 
-The Radio-86RK directory also contains `peace.dos.en`, an English ROM variant.
+The [`Радио-86РК/`](Радио-86РК/) directory contains `peace.dos` and `peace.dos.en` (English ROM variant), both 8192 bytes. A separate file named `peace.dos_en` is also present; its differences from `peace.dos.en` are not documented. Do not assume that the two English-named images are interchangeable.
+
+### Prepare the USB storage device
+
+Prepare the root of the storage device with the following files. The first three are available in [`Радио-86РК/`](Радио-86РК/):
+
+| File on storage | Purpose |
+| --- | --- |
+| `AUTOEXEC.SCP` | Selected startup script (see above) |
+| `LOGO.WBM` | Startup graphic referenced by the supplied scripts (`logo.wbm`) |
+| `PEACEDOS.HLP` | On-device help file (`peacedos.hlp`) |
+| `SYSTEM/` | Optional directory of extensionless RK-format programs from [`SYSTEM/`](SYSTEM/) |
+
+The `SYSTEM/` directory can be copied with its extensionless program files; the ZIP archives are not required for launching these files. Optional scripts and sample assets can be copied separately as needed. Back up the storage device before changing its contents.
+
+After startup, use `CAT` to check storage access and `HELP` to open the on-device reference. Use `SYSINFO` to inspect system settings and `MONITOR` to return to the monitor. The supplied startup scripts display their own menu; distinguish its keys from the command-prompt shortcuts.
 
 ## Repository contents
 
 | Path | Contents |
 | --- | --- |
-| [`Радио-86РК/`](Радио-86РК/) | Radio-86RK ROM images, ZIP archive, startup scripts, and logo |
-| [`Северная пальмира/`](Северная%20пальмира/) | Severnaya Palmira ROM image and ZIP archive |
+| [`Радио-86РК/`](Радио-86РК/) | Radio-86RK ROM images, ZIP archive, startup scripts, logo and help file |
+| [`SYSTEM/`](SYSTEM/) | Extensionless RK-format programs and accompanying ZIP archives |
 | [`AT28C64/`](AT28C64/) | Script for programming an AT28C64 EEPROM |
 | [`I2C/`](I2C/) | Example scripts for PCF8563 and SSD1306 devices |
 | [`IMAGES/`](IMAGES/) | Example WBMP images |
@@ -105,7 +133,7 @@ PeaceDOS is written in Intel 8080 assembly language and is intended for use with
 `/` — set the current path<br>
 `CAT` — list files in the root directory<br>
 `MCAT ABCDE` — create a directory named `ABCDE`<br>
-`ERASE ABCDE` — delete the file or directory named `ABCDE`<br>
+`ERASE ABCDE` — delete the file or directory named `ABCDE` (destructive; verify the target first)<br>
 `HELP` — open the help file; also available with `F1`<br>
 `LOAD XXXX ABC*` — load file `ABC*` into RAM beginning at address `XXXX`<br>
 `SAVE XXXX YYYY ABC*` — save `YYYY` bytes beginning at address `XXXX` as file `ABC*`<br>
@@ -173,11 +201,11 @@ PC7       → /CE
 /WE       → GND
 ```
 
-An example script is included in [`AT28C64/at28c64.scp`](AT28C64/at28c64.scp).
+An example script is included in [`AT28C64/at28c64.scp`](AT28C64/at28c64.scp). This is an external programming circuit, not the monitor ROM socket. Verify wiring and back up the target EEPROM before writing.
 
 ### Music and PWM
 
-Music playback uses a circuit based on the KR580VI53 timer. The circuit supports amplitude control and provides one additional PWM channel.
+Music playback uses the optional circuit based on the KR580VI53 timer shown below. The circuit supports amplitude control and provides one additional PWM channel. Do not assume that the unmodified Radio-86RK board provides this expanded circuit.
 
 ![KR580VI53 music synthesizer and PWM circuit](PWM53.jpg)
 
@@ -189,7 +217,7 @@ A `.MUS` file has the following format:
 4. `$FE` represents a pause.
 5. `$FF` is the required end-of-melody marker.
 
-The [`MUSIC/`](MUSIC/) directory contains example melodies and the `TRACKER.BIN` player. Example:
+The [`MUSIC/`](MUSIC/) directory contains example files and the `TRACKER.BIN` player. Copy `tracker.bin` and `dream.mus` to the current storage directory before using this example (see [tracker instructions](MUSIC/README.md)):
 
 ```text
 CALL TRACKER.BIN DREAM.MUS
@@ -203,7 +231,7 @@ I2C is implemented in software by bit-banging the VV55 parallel port. Add the fo
 
 The pull-up resistors may be reduced to **4.7 kΩ**.
 
-Example scripts for the PCF8563 real-time clock and SSD1306 display are included in the [`I2C/`](I2C/) directory.
+Example scripts in [`I2C/`](I2C/): `PCF8563.SCP` (RTC), `PCF8563S.SCP` (set RTC parameters) and `SSD1306.SCP` (display). These features require the appropriate additional hardware.
 
 ## Programming in the PeaceDOS environment
 
@@ -280,7 +308,7 @@ Simple background tasks run while the keyboard is being polled. Use `TASK XXXX` 
 
 ## Обзор
 
-PeaceDOS — компактная дисковая операционная система для компьютеров на базе архитектуры Intel 8080. Она разработана для Радио-86РК, Северной Пальмиры, Апогея, Микроши, Партнёра 01.01 и аналогичных систем с процессорами КР580ВМ80А, Intel 8085, Z80 или другими совместимыми процессорами.
+PeaceDOS — компактная дисковая операционная система для архитектуры Intel 8080. В этом репозитории поддерживается исключительно реализация Радио-86РК Сергея Киселёва. Другие компьютеры и реализации не входят в область поддержки данного форка.
 
 Операционная система помещается в **ПЗУ объёмом 8 КБ** и предоставляет командный интерпретатор и доступ к файлам через модуль CH376.
 
@@ -296,11 +324,22 @@ PeaceDOS — компактная дисковая операционная си
 - вызов команд ОС из внешних программ;
 - поддержка простых фоновых задач.
 
-Готовые образы ПЗУ и стартовые файлы представлены для Радио-86РК. Отдельный образ ПЗУ включён для Северной Пальмиры.
+Готовые образы ПЗУ и стартовые файлы представлены для Радио-86РК.
+
+## Аппаратная часть и установка ПЗУ
+
+- [Радио-86РК Сергея Киселёва](https://github.com/skiselev/radio-86rk): характеристики, схемы, карта памяти и документация платы.
+- Адаптер CH376 разработан для **ревизии платы 1.4**. Совместимость с другими ревизиями не гарантируется.
+- Используйте ПЗУ монитора объёмом 8 КиБ (например 27C64 или AT28C64), настроенное согласно ревизии платы и типу микросхемы. В [документации Сергея Киселёва](https://github.com/skiselev/radio-86rk/blob/master/Project_Notes.md#monitor-and-font-roms) описаны требования к настройке JP1/JP2 для ревизии 1.4.
+- PeaceDOS занимает весь диапазон ПЗУ `$E000–$FFFF` (8 КиБ). Не записывайте PeaceDOS в ПЗУ знакогенератора и не дополняйте образ по правилам оригинального монитора объёмом 2 КиБ.
+
+Сохраните резервную копию исходного ПЗУ монитора. Запишите полный образ объёмом 8192 байта подходящим программатором, выполните проверку и установите микросхему при выключенном питании компьютера. Сохраните исходное ПЗУ для восстановления.
 
 ## Подключение CH376
 
-Файловый модуль CH376 подключается к системной шине компьютера согласно распиновке модуля. Выводы `INT` и `RST` для работы PeaceDOS подключать не требуется.
+Модуль CH376/CH376S с параллельным интерфейсом подключается к системной шине компьютера через адаптер. Необходимые сигналы: `D0–D7`, `A0`, `RD`, `WR`, `CS`, `+5V` и `GND`. Выводы `INT` и `RST` для работы PeaceDOS подключать не требуется.
+
+**Перед включением питания:** сверьте распиновку модуля с распиновкой адаптера, проверьте ориентацию модуля и отсутствие короткого замыкания между +5V и GND. Не подключайте и не отключайте адаптер при включённом питании.
 
 Плата адаптера CH376, распиновка и Gerber-файлы находятся в отдельном [репозитории адаптера CH376 для Радио-86РК](https://github.com/explit28/Radio-86RK_CH376-Adapter).
 
@@ -318,14 +357,29 @@ PeaceDOS — компактная дисковая операционная си
 
 Скопируйте выбранный файл в корневой каталог USB-накопителя и переименуйте копию в `AUTOEXEC.SCP`.
 
-В каталоге Радио-86РК также находится `peace.dos.en` — англоязычный вариант образа ПЗУ.
+В каталоге [`Радио-86РК/`](Радио-86РК/) находятся `peace.dos` и `peace.dos.en` (англоязычный вариант ПЗУ), оба объёмом 8192 байта. Также имеется отдельный файл `peace.dos_en`, отличия которого от `peace.dos.en` не документированы. Не следует считать эти два образа с английскими именами взаимозаменяемыми.
+
+### Подготовка USB-накопителя
+
+Подготовьте корневой каталог накопителя. Первые три файла находятся в каталоге [`Радио-86РК/`](Радио-86РК/):
+
+| Файл на накопителе | Назначение |
+| --- | --- |
+| `AUTOEXEC.SCP` | Выбранный стартовый сценарий (см. выше) |
+| `LOGO.WBM` | Стартовое изображение, используемое сценариями (`logo.wbm`) |
+| `PEACEDOS.HLP` | Файл встроенной справки (`peacedos.hlp`) |
+| `SYSTEM/` | Необязательный каталог программ без расширений в формате РК из [`SYSTEM/`](SYSTEM/) |
+
+Каталог `SYSTEM/` можно скопировать вместе с программами без расширений. ZIP-архивы для их запуска не требуются. Дополнительные сценарии и примеры можно скопировать отдельно. Перед изменением содержимого накопителя сохраните резервную копию.
+
+После запуска проверьте доступ к накопителю командой `CAT`, а справку откройте командой `HELP`. Для просмотра системных настроек используйте `SYSINFO`, для выхода в монитор — `MONITOR`. Стартовые сценарии выводят собственное меню; его клавиши следует отличать от горячих клавиш командной строки.
 
 ## Содержимое репозитория
 
 | Путь | Содержимое |
 | --- | --- |
-| [`Радио-86РК/`](Радио-86РК/) | Образы ПЗУ, ZIP-архив, стартовые сценарии и логотип для Радио-86РК |
-| [`Северная пальмира/`](Северная%20пальмира/) | Образ ПЗУ и ZIP-архив для Северной Пальмиры |
+| [`Радио-86РК/`](Радио-86РК/) | Образы ПЗУ, ZIP-архив, стартовые сценарии, логотип и справка для Радио-86РК |
+| [`SYSTEM/`](SYSTEM/) | Программы без расширений в формате РК и ZIP-архивы |
 | [`AT28C64/`](AT28C64/) | Сценарий программирования EEPROM AT28C64 |
 | [`I2C/`](I2C/) | Примеры сценариев для устройств PCF8563 и SSD1306 |
 | [`IMAGES/`](IMAGES/) | Примеры изображений WBMP |
@@ -377,7 +431,7 @@ PeaceDOS полностью написана на ассемблере Intel 808
 `/` — установка текущего пути<br>
 `CAT` — вывод каталога файлов корневой директории<br>
 `MCAT ABCDE` — создание каталога с именем `ABCDE`<br>
-`ERASE ABCDE` — удаление файла или каталога с именем `ABCDE`<br>
+`ERASE ABCDE` — удаление файла или каталога с именем `ABCDE` (проверьте имя перед удалением)<br>
 `HELP` — вызов файла справки; также доступен по клавише `F1`<br>
 `LOAD XXXX ABC*` — загрузка файла `ABC*` в ОЗУ начиная с адреса `XXXX`<br>
 `SAVE XXXX YYYY ABC*` — сохранение `YYYY` байт начиная с адреса `XXXX` в файл `ABC*`<br>
@@ -445,11 +499,11 @@ PC7       → /CE
 /WE       → GND
 ```
 
-Пример сценария находится в файле [`AT28C64/at28c64.scp`](AT28C64/at28c64.scp).
+Пример сценария находится в файле [`AT28C64/at28c64.scp`](AT28C64/at28c64.scp). Это внешняя схема программирования, а не панелька ПЗУ монитора. Перед записью проверьте подключение и сохраните резервную копию содержимого EEPROM.
 
 ### Музыка и ШИМ
 
-Для воспроизведения музыки применяется схема на таймере КР580ВИ53. Она позволяет управлять амплитудой и дополнительно предоставляет один канал ШИМ.
+Для воспроизведения музыки применяется дополнительная схема на таймере КР580ВИ53, приведённая ниже. Она позволяет управлять амплитудой и дополнительно предоставляет один канал ШИМ. Не следует считать, что эта расширенная схема уже имеется на стандартной плате Радио-86РК.
 
 ![Музыкальный синтезатор и ШИМ на КР580ВИ53](PWM53.jpg)
 
@@ -461,7 +515,7 @@ PC7       → /CE
 4. Значение `$FE` обозначает паузу.
 5. Значение `$FF` является обязательным признаком конца мелодии.
 
-В каталоге [`MUSIC/`](MUSIC/) находятся примеры мелодий и проигрыватель `TRACKER.BIN`. Пример запуска:
+В каталоге [`MUSIC/`](MUSIC/) находятся примеры файлов и проигрыватель `TRACKER.BIN`. Скопируйте `tracker.bin` и `dream.mus` в текущий каталог накопителя перед запуском примера (см. [инструкцию](MUSIC/README.md)):
 
 ```text
 CALL TRACKER.BIN DREAM.MUS
@@ -475,7 +529,7 @@ CALL TRACKER.BIN DREAM.MUS
 
 Сопротивление подтягивающих резисторов можно уменьшить до **4,7 кОм**.
 
-Примеры сценариев для часов реального времени PCF8563 и дисплея SSD1306 находятся в каталоге [`I2C/`](I2C/).
+Примеры сценариев в каталоге [`I2C/`](I2C/): `PCF8563.SCP` (часы), `PCF8563S.SCP` (установка параметров часов), `SSD1306.SCP` (дисплей). Для работы необходимо соответствующее дополнительное оборудование.
 
 ## Программирование в среде PeaceDOS
 
